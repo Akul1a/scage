@@ -1,0 +1,42 @@
+[package]
+name = "scage"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.77"
+description = "Instant, rootless Linux sandbox for untrusted scripts and binaries using Namespaces and Landlock"
+authors = ["Akul1a"]
+license = "MIT"
+repository = "https://github.com/Akul1a/scage"
+homepage = "https://github.com/Akul1a/scage"
+readme = "README.md"
+keywords = ["sandbox", "security", "landlock", "namespaces", "linux"]
+categories = ["command-line-utilities", "os::linux-apis"]
+
+[dependencies]
+anyhow = "1.0"
+clap = { version = "4.5", features = ["derive"] }
+colored = "3"
+libc = "0.2"
+landlock = "0.4"
+nix = { version = "0.32", features = [
+    "sched",
+    "mount",
+    "process",
+    "signal",
+    "fs",
+    "user",
+    "resource",
+    "hostname",
+] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+thiserror = "2"
+toml = "0.8"
+walkdir = "2"
+
+[profile.release]
+lto = true
+strip = true
+codegen-units = 1
+panic = "abort"

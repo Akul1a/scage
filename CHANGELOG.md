@@ -1,0 +1,28 @@
+# Changelog
+
+All notable changes to this project are documented here.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-21
+
+### Added
+- Initial public release of `scage` — Instant Rootless Sandbox & Syscall Cage.
+- Unprivileged user namespace (`CLONE_NEWUSER`), PID, UTS and network namespaces;
+  the network namespace is created by default and enabled only with `--net`.
+- Filesystem confinement via **Landlock**: `/usr`, `/lib`, `/lib64`, `/bin`,
+  `/etc/resolv.conf`, `/proc` and the essential `/dev` nodes are readable; the
+  current working directory is writable; the rest of `$HOME` (`~/.ssh`,
+  `~/.gnupg`, `~/.config`, …) is denied.
+- Graceful fallback to mount-namespace isolation when Landlock is unavailable.
+- Commands: `scage run [--net] [--allow-read PATH] [--allow-write PATH] -- <CMD>`,
+  the `scage <CMD>` shortcut, `scage check` and `scage init`.
+- `scage check` prints kernel, user-namespace, Landlock ABI and cgroup diagnostics.
+- Project scaffolding: README, MIT license, CONTRIBUTING, issue/PR templates,
+  Makefile, `install.sh`, Gentoo ebuild, AUR PKGBUILD and a cross-compiling
+  GitHub Actions release workflow (static musl binaries, `.deb`, `.rpm`).
+
+[Unreleased]: https://github.com/Akul1a/scage/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Akul1a/scage/releases/tag/v0.1.0
