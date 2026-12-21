@@ -8,6 +8,8 @@ fn run_args(command: &[&str], net: bool) -> RunArgs {
         net,
         allow_read: vec![],
         allow_write: vec![],
+        ro: false,
+        review: false,
         command: command.iter().map(OsString::from).collect(),
     }
 }

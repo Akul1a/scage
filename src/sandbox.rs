@@ -73,18 +73,27 @@ pub fn build_plan(args: RunArgs) -> Result<SandboxPlan> {
         allow_read: args.allow_read.iter().map(|p| canonicalize_existing(p)).collect(),
         allow_write: args.allow_write.iter().map(|p| canonicalize_existing(p)).collect(),
         target_dir,
-        fs_access: FsAccess::ReadWrite,
+        fs_access: if args.ro { FsAccess::ReadOnly } else { FsAccess::ReadWrite },
     })
 }
 
 /// Public entrypoint used by `scage run` and the bare `scage <CMD>` shortcut.
 pub fn run_sandboxed(args: RunArgs) -> Result<()> {
+    let review = args.review;
     let plan = build_plan(args)?;
+    if review {
+        return crate::ephemeral::run_ephemeral(plan);
+    }
     let status = spawn(plan)?;
+    std::process::exit(exit_code_for(status));
+}
+
+/// Translate a child's wait status into the exit code scage should report.
+pub fn exit_code_for(status: WaitStatus) -> i32 {
     match status {
-        WaitStatus::Exited(_, code) => std::process::exit(code),
-        WaitStatus::Signaled(_, sig, _) => std::process::exit(128 + sig as i32),
-        _ => std::process::exit(1),
+        WaitStatus::Exited(_, code) => code,
+        WaitStatus::Signaled(_, sig, _) => 128 + sig as i32,
+        _ => 1,
     }
 }
 
@@ -188,9 +197,11 @@ fn apply_landlock(plan: &SandboxPlan) -> Result<()> {
     let abi = ABI::from(abi_rc as i32);
 
     let read_only = matches!(plan.fs_access, FsAccess::ReadOnly);
-    let handled = if read_only { AccessFs::from_read(abi) } else { AccessFs::from_all(abi) };
-
-    let ruleset = Ruleset::default().handle_access(handled)?.create()?;
+    // Always *handle* every access type: anything we do not explicitly allow
+    // below is then denied. Read-only mode simply never grants write rules.
+    let ruleset = Ruleset::default()
+        .handle_access(AccessFs::from_all(abi))?
+        .create()?;
 
     // Read-only system paths.
     let mut ruleset = ruleset.add_rules(path_beneath_rules(
@@ -210,8 +221,13 @@ fn apply_landlock(plan: &SandboxPlan) -> Result<()> {
         AccessFs::from_all(abi),
     ))?;
 
-    // Target directory + user-granted read-write paths.
-    if !read_only {
+    // Target directory: full read-write normally, but read-only with `--ro`.
+    if read_only {
+        ruleset = ruleset.add_rules(path_beneath_rules(
+            std::iter::once(&plan.target_dir),
+            AccessFs::from_read(abi),
+        ))?;
+    } else {
         let rw_paths: Vec<&PathBuf> =
             std::iter::once(&plan.target_dir).chain(plan.allow_write.iter()).collect();
         ruleset = ruleset.add_rules(path_beneath_rules(rw_paths, AccessFs::from_all(abi)))?;

@@ -48,6 +48,14 @@ pub struct RunArgs {
     #[arg(long = "allow-write", value_name = "PATH")]
     pub allow_write: Vec<PathBuf>,
 
+    /// Read-only mode: forbid ALL writes, including the current directory
+    #[arg(long)]
+    pub ro: bool,
+
+    /// Ephemeral review: run in a throwaway copy, then diff and ask to apply
+    #[arg(long, visible_alias = "ephemeral")]
+    pub review: bool,
+
     /// Command and arguments to run (everything after `--`)
     #[arg(last = true, value_name = "CMD", num_args = 0..)]
     pub command: Vec<std::ffi::OsString>,

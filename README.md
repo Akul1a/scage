@@ -35,6 +35,19 @@ Existing options are heavy:
 scage run -- ./sketchy-installer.sh
 ```
 
+## Features
+
+- **Rootless & instant** — pure kernel primitives, no daemon, no image, ~5 ms startup.
+- **Landlock filesystem cage** — read-only system paths, writable working
+  directory, everything else denied (including `~/.ssh`, `~/.gnupg`, `~/.config`).
+- **Network off by default** — a private network namespace with loopback only;
+  opt in with `--net`.
+- **`--ro` read-only mode** — forbid *all* writes, even in the current directory.
+- **`--review` diff mode** — run in a throw-away copy, see a `+ / ~ / -` SHA-256
+  diff and apply it only if you say `y`.
+- **`--allow-read` / `--allow-write`** — punch precise holes in the cage.
+- **`scage check`** — verify kernel, user namespaces, Landlock ABI and cgroups.
+
 ## Isolation model
 
 ```
@@ -100,9 +113,9 @@ cd scage && makepkg -si
 
 ```sh
 sudo mkdir -p /etc/portage/local/scage
-sudo cp contrib/gentoo/scage-0.1.0.ebuild /etc/portage/local/scage/
-sudo ebuild /etc/portage/local/scage/scage-0.1.0.ebuild manifest
-sudo emerge --ask =app-sandbox/scage-0.1.0
+sudo cp contrib/gentoo/scage-0.2.0.ebuild /etc/portage/local/scage/
+sudo ebuild /etc/portage/local/scage/scage-0.2.0.ebuild manifest
+sudo emerge --ask =app-sandbox/scage-0.2.0
 ```
 
 ### Debian / Ubuntu / Fedora / openSUSE
@@ -110,9 +123,9 @@ sudo emerge --ask =app-sandbox/scage-0.1.0
 `.deb` and `.rpm` packages are attached to every release:
 
 ```sh
-sudo apt install ./scage_0.1.0_amd64.deb       # Debian/Ubuntu
-sudo dnf install ./scage-0.1.0-1.x86_64.rpm     # Fedora
-sudo zypper install ./scage-0.1.0-1.x86_64.rpm  # openSUSE
+sudo apt install ./scage_0.2.0_amd64.deb       # Debian/Ubuntu
+sudo dnf install ./scage-0.2.0-1.x86_64.rpm     # Fedora
+sudo zypper install ./scage-0.2.0-1.x86_64.rpm  # openSUSE
 ```
 
 ## Usage
@@ -130,6 +143,12 @@ scage run --net -- curl https://example.com
 # grant extra read / write paths
 scage run --allow-read /data/models -- ./infer.sh
 scage run --allow-write /tmp/out -- ./build.sh
+
+# read-only: block every write, including the working directory
+scage run --ro -- ./inspect-only.sh
+
+# ephemeral review: run in a copy, then review and apply changes
+scage run --review -- ./patch-my-project.sh
 
 # diagnostics: kernel, user namespaces, Landlock ABI, cgroups
 scage check
