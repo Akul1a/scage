@@ -50,6 +50,8 @@ scage run -- ./sketchy-installer.sh
   (RLIMIT_NPROC) stop fork bombs, memory hogs and runaway scripts.
 - **Profiles** — reusable presets (`strict`, `build-script`, `wine-mod`) in
   `~/.config/scage/profiles.toml`, selected with `--profile`.
+- **Audit & JSON** — `--audit` reports exit code, runtime, peak RSS and
+  isolation status; `--json` makes `--audit` and `scage check` machine-readable.
 - **`scage check`** — verify kernel, user namespaces, Landlock ABI and cgroups.
 
 ## Isolation model
@@ -117,9 +119,9 @@ cd scage && makepkg -si
 
 ```sh
 sudo mkdir -p /etc/portage/local/scage
-sudo cp contrib/gentoo/scage-0.3.0.ebuild /etc/portage/local/scage/
-sudo ebuild /etc/portage/local/scage/scage-0.3.0.ebuild manifest
-sudo emerge --ask =app-sandbox/scage-0.3.0
+sudo cp contrib/gentoo/scage-0.3.3.ebuild /etc/portage/local/scage/
+sudo ebuild /etc/portage/local/scage/scage-0.3.3.ebuild manifest
+sudo emerge --ask =app-sandbox/scage-0.3.3
 ```
 
 ### Debian / Ubuntu / Fedora / openSUSE
@@ -127,9 +129,9 @@ sudo emerge --ask =app-sandbox/scage-0.3.0
 `.deb` and `.rpm` packages are attached to every release:
 
 ```sh
-sudo apt install ./scage_0.3.0_amd64.deb       # Debian/Ubuntu
-sudo dnf install ./scage-0.3.0-1.x86_64.rpm     # Fedora
-sudo zypper install ./scage-0.3.0-1.x86_64.rpm  # openSUSE
+sudo apt install ./scage_0.3.3_amd64.deb       # Debian/Ubuntu
+sudo dnf install ./scage-0.3.3-1.x86_64.rpm     # Fedora
+sudo zypper install ./scage-0.3.3-1.x86_64.rpm  # openSUSE
 ```
 
 ## Usage
@@ -159,6 +161,13 @@ scage run --timeout 30 --max-mem 2048 --max-pids 256 -- ./untrusted.sh
 
 # use a saved profile
 scage run --profile build-script -- ./configure
+
+# audit the run: exit code, runtime, peak RSS, isolation status
+scage run --audit -- ./untrusted.sh
+
+# machine-readable audit + diagnostics
+scage run --audit --json -- ./untrusted.sh
+scage check --json
 
 # diagnostics: kernel, user namespaces, Landlock ABI, cgroups
 scage check

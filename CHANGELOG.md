@@ -6,6 +6,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-22
+
+### Added
+- `--audit`: after the command exits, print an execution summary with the exit
+  code, exact wall-clock runtime, peak resident memory (`getrusage`) and the
+  isolation status of networking and the filesystem.
+- `--json`: emit the audit report (and `scage check`) as machine-readable JSON.
+- The audit report also records the active resource limits and Landlock ABI.
+
+[0.3.3]: https://github.com/Akul1a/scage/releases/tag/v0.3.3
+
 ## [0.3.0] - 2026-12-22
 
 ### Added

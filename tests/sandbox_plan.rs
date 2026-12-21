@@ -14,6 +14,8 @@ fn run_args(command: &[&str], net: bool) -> RunArgs {
         max_mem: None,
         max_pids: None,
         profile: None,
+        audit: false,
+        json: false,
         command: command.iter().map(OsString::from).collect(),
     }
 }

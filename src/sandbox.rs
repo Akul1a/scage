@@ -48,6 +48,16 @@ fn probe_landlock_abi() -> i64 {
     }
 }
 
+/// The running kernel's Landlock ABI version, or 0 when unavailable.
+pub fn current_landlock_abi() -> u32 {
+    let rc = probe_landlock_abi();
+    if rc > 0 {
+        rc as u32
+    } else {
+        0
+    }
+}
+
 pub struct SandboxPlan {
     pub command: Vec<OsString>,
     pub net: bool,
@@ -57,6 +67,8 @@ pub struct SandboxPlan {
     pub fs_access: FsAccess,
     pub limits: ResourceLimits,
     pub timeout_secs: Option<u64>,
+    pub audit: bool,
+    pub json: bool,
 }
 
 fn canonicalize_existing(path: &Path) -> PathBuf {
@@ -113,6 +125,8 @@ pub fn build_plan(args: RunArgs) -> Result<SandboxPlan> {
             max_pids: pick(args.max_pids, profile.as_ref().and_then(|p| p.max_pids)),
         },
         timeout_secs: pick(args.timeout, profile.as_ref().and_then(|p| p.timeout_secs)),
+        audit: args.audit,
+        json: args.json,
     })
 }
 
@@ -123,8 +137,37 @@ pub fn run_sandboxed(args: RunArgs) -> Result<()> {
     if review {
         return crate::ephemeral::run_ephemeral(plan);
     }
+    let audit = plan.audit;
+    let json = plan.json;
+    let network_isolated = !plan.net;
+    let filesystem_mode = match plan.fs_access {
+        FsAccess::ReadOnly => "read-only".to_string(),
+        FsAccess::ReadWrite => "read-write".to_string(),
+    };
+    let target_dir = plan.target_dir.display().to_string();
+    let (max_mem_mb, max_pids, timeout_secs) =
+        (plan.limits.max_mem_mb, plan.limits.max_pids, plan.timeout_secs);
+
+    let started = std::time::Instant::now();
     let status = spawn_with_timeout(plan)?;
-    std::process::exit(exit_code_for(status));
+    let elapsed = started.elapsed();
+    let code = exit_code_for(status);
+
+    if audit {
+        let report = crate::audit::build_report(
+            code,
+            elapsed,
+            network_isolated,
+            filesystem_mode,
+            target_dir,
+            max_mem_mb,
+            max_pids,
+            timeout_secs,
+            current_landlock_abi(),
+        );
+        crate::audit::print_report(&report, json);
+    }
+    std::process::exit(code);
 }
 
 /// Spawn the sandbox and, when a timeout is configured, SIGKILL the child once

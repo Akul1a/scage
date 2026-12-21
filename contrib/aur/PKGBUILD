@@ -1,6 +1,6 @@
 # Maintainer: Akul1a <https://github.com/Akul1a>
 pkgname=scage
-pkgver=0.3.0
+pkgver=0.3.3
 pkgrel=1
 pkgdesc="Instant, rootless Linux sandbox for untrusted scripts and binaries using Namespaces and Landlock"
 arch=('x86_64' 'aarch64')

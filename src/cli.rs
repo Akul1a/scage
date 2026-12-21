@@ -72,6 +72,14 @@ pub struct RunArgs {
     #[arg(long, value_name = "NAME")]
     pub profile: Option<String>,
 
+    /// After exit, print an execution audit summary
+    #[arg(long)]
+    pub audit: bool,
+
+    /// Emit machine-readable JSON (for --audit and `check`)
+    #[arg(long)]
+    pub json: bool,
+
     /// Command and arguments to run (everything after `--`)
     #[arg(last = true, value_name = "CMD", num_args = 0..)]
     pub command: Vec<std::ffi::OsString>,
