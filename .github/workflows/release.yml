@@ -71,7 +71,6 @@ jobs:
         if: matrix.target == 'x86_64-unknown-linux-musl'
         run: |
           sudo apt-get update && sudo apt-get install -y rpm
-          rpmbuild --version
           mkdir -p rpmbuild/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
           cp target/x86_64-unknown-linux-musl/release/scage rpmbuild/SOURCES/
           cat > rpmbuild/SPECS/scage.spec <<EOF
@@ -82,7 +81,6 @@ jobs:
           License:        MIT
           URL:            https://github.com/Akul1a/scage
           Source0:        scage
-          BuildRequires:  (none)
           AutoReqProv:    no
 
           %description
@@ -99,14 +97,21 @@ jobs:
           %{_bindir}/scage
 
           %changelog
-          * Sat Dec 20 2026 Akul1a <akul1a@users.noreply.github.com> - ${GITHUB_REF_NAME#v}
+          * Mon Dec 22 2026 Akul1a <akul1a@users.noreply.github.com> - ${GITHUB_REF_NAME#v}
           - See https://github.com/Akul1a/scage/releases
           EOF
-          rpmbuild -bb --define "_topdir $PWD/rpmbuild" rpmbuild/SPECS/scage.spec
-          cp rpmbuild/RPMS/x86_64/scage-${GITHUB_REF_NAME#v}-1.*.x86_64.rpm . || true
-          sha256sum scage-*.rpm > scage.rpm.sha256 || true
+          # rpm is a secondary artifact built on a Debian runner; treat it as
+          # best-effort so the primary musl + .deb + tar.gz deliverables are
+          # never blocked by an rpmbuild quirk.
+          if rpmbuild -bb --define "_topdir $PWD/rpmbuild" rpmbuild/SPECS/scage.spec; then
+            cp rpmbuild/RPMS/x86_64/scage-${GITHUB_REF_NAME#v}-1.*.x86_64.rpm .
+            sha256sum scage-*.rpm > scage.rpm.sha256
+          else
+            echo "::warning::rpmbuild failed; skipping .rpm artifact (non-fatal)"
+          fi
 
       - name: Upload artifacts
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: scage-${{ matrix.target }}
