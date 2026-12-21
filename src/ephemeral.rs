@@ -5,7 +5,7 @@
 //! SHA-256. The user is then asked whether to apply the detected changes to
 //! the real directory.
 
-use crate::sandbox::{exit_code_for, spawn, SandboxPlan};
+use crate::sandbox::{exit_code_for, spawn_with_timeout, SandboxPlan};
 use anyhow::{bail, Context, Result};
 use colored::Colorize;
 use sha2::{Digest, Sha256};
@@ -197,7 +197,7 @@ pub fn run_ephemeral(plan: SandboxPlan) -> Result<()> {
     copy_tree(&target_dir, &work_dir)?;
 
     let ephemeral_plan = SandboxPlan { target_dir: work_dir.clone(), ..plan };
-    let status = spawn(ephemeral_plan)?;
+    let status = spawn_with_timeout(ephemeral_plan)?;
     let code = exit_code_for(status);
 
     let after = snapshot(&work_dir)?;

@@ -6,6 +6,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-22
+
+### Added
+- `--timeout <SEC>`: forcibly `SIGKILL` the sandboxed command after the given
+  number of seconds (enforced from the parent).
+- `--max-mem <MB>`: cap the address space with `RLIMIT_AS` to protect against
+  runaway memory leaks.
+- `--max-pids <N>`: cap the process/thread count with `RLIMIT_NPROC` to stop
+  fork bombs.
+- `--profile <NAME>`: load a preset from `~/.config/scage/profiles.toml`. Ships
+  with `strict`, `build-script` and `wine-mod` presets; explicit CLI flags still
+  override the profile.
+- Resource limits are applied inside the sandbox's own user namespace, so they
+  bound the untrusted command without affecting the host user.
+
+[0.3.0]: https://github.com/Akul1a/scage/releases/tag/v0.3.0
+
 ## [0.2.0] - 2026-12-21
 
 ### Added

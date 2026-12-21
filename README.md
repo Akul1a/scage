@@ -46,6 +46,10 @@ scage run -- ./sketchy-installer.sh
 - **`--review` diff mode** — run in a throw-away copy, see a `+ / ~ / -` SHA-256
   diff and apply it only if you say `y`.
 - **`--allow-read` / `--allow-write`** — punch precise holes in the cage.
+- **Resource limits** — `--timeout`, `--max-mem` (RLIMIT_AS) and `--max-pids`
+  (RLIMIT_NPROC) stop fork bombs, memory hogs and runaway scripts.
+- **Profiles** — reusable presets (`strict`, `build-script`, `wine-mod`) in
+  `~/.config/scage/profiles.toml`, selected with `--profile`.
 - **`scage check`** — verify kernel, user namespaces, Landlock ABI and cgroups.
 
 ## Isolation model
@@ -113,9 +117,9 @@ cd scage && makepkg -si
 
 ```sh
 sudo mkdir -p /etc/portage/local/scage
-sudo cp contrib/gentoo/scage-0.2.0.ebuild /etc/portage/local/scage/
-sudo ebuild /etc/portage/local/scage/scage-0.2.0.ebuild manifest
-sudo emerge --ask =app-sandbox/scage-0.2.0
+sudo cp contrib/gentoo/scage-0.3.0.ebuild /etc/portage/local/scage/
+sudo ebuild /etc/portage/local/scage/scage-0.3.0.ebuild manifest
+sudo emerge --ask =app-sandbox/scage-0.3.0
 ```
 
 ### Debian / Ubuntu / Fedora / openSUSE
@@ -123,9 +127,9 @@ sudo emerge --ask =app-sandbox/scage-0.2.0
 `.deb` and `.rpm` packages are attached to every release:
 
 ```sh
-sudo apt install ./scage_0.2.0_amd64.deb       # Debian/Ubuntu
-sudo dnf install ./scage-0.2.0-1.x86_64.rpm     # Fedora
-sudo zypper install ./scage-0.2.0-1.x86_64.rpm  # openSUSE
+sudo apt install ./scage_0.3.0_amd64.deb       # Debian/Ubuntu
+sudo dnf install ./scage-0.3.0-1.x86_64.rpm     # Fedora
+sudo zypper install ./scage-0.3.0-1.x86_64.rpm  # openSUSE
 ```
 
 ## Usage
@@ -149,6 +153,12 @@ scage run --ro -- ./inspect-only.sh
 
 # ephemeral review: run in a copy, then review and apply changes
 scage run --review -- ./patch-my-project.sh
+
+# resource limits: 30s timeout, 2 GB RAM, at most 256 processes
+scage run --timeout 30 --max-mem 2048 --max-pids 256 -- ./untrusted.sh
+
+# use a saved profile
+scage run --profile build-script -- ./configure
 
 # diagnostics: kernel, user namespaces, Landlock ABI, cgroups
 scage check

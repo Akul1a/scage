@@ -10,6 +10,10 @@ fn run_args(command: &[&str], net: bool) -> RunArgs {
         allow_write: vec![],
         ro: false,
         review: false,
+        timeout: None,
+        max_mem: None,
+        max_pids: None,
+        profile: None,
         command: command.iter().map(OsString::from).collect(),
     }
 }
@@ -26,4 +30,16 @@ fn plan_captures_net_and_command() {
     assert!(plan.net);
     assert_eq!(plan.command, vec![OsString::from("echo"), OsString::from("hi")]);
     assert_eq!(plan.fs_access, FsAccess::ReadWrite);
+}
+
+#[test]
+fn cli_limits_flow_into_plan() {
+    let mut args = run_args(&["true"], false);
+    args.max_mem = Some(512);
+    args.max_pids = Some(64);
+    args.timeout = Some(30);
+    let plan = build_plan(args).unwrap();
+    assert_eq!(plan.limits.max_mem_mb, Some(512));
+    assert_eq!(plan.limits.max_pids, Some(64));
+    assert_eq!(plan.timeout_secs, Some(30));
 }

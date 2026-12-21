@@ -56,6 +56,22 @@ pub struct RunArgs {
     #[arg(long, visible_alias = "ephemeral")]
     pub review: bool,
 
+    /// Kill the sandboxed command after SEC seconds
+    #[arg(long, value_name = "SEC")]
+    pub timeout: Option<u64>,
+
+    /// Cap address space with RLIMIT_AS to MB mebibytes
+    #[arg(long = "max-mem", value_name = "MB")]
+    pub max_mem: Option<u64>,
+
+    /// Cap process/thread count with RLIMIT_NPROC to N
+    #[arg(long = "max-pids", value_name = "N")]
+    pub max_pids: Option<u64>,
+
+    /// Load a preset from ~/.config/scage/profiles.toml
+    #[arg(long, value_name = "NAME")]
+    pub profile: Option<String>,
+
     /// Command and arguments to run (everything after `--`)
     #[arg(last = true, value_name = "CMD", num_args = 0..)]
     pub command: Vec<std::ffi::OsString>,

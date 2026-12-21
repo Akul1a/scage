@@ -22,3 +22,24 @@ fn save_then_load_profiles_roundtrip() {
     assert_eq!(parsed.profiles.len(), 3);
     std::fs::remove_dir_all(&dir).ok();
 }
+
+#[test]
+fn profiles_parse_from_toml_with_limits() {
+    let body = r#"
+[strict]
+net = false
+
+[build-script]
+net = true
+max_mem_mb = 1024
+max_pids = 128
+timeout_secs = 300
+"#;
+    let parsed: Profiles = toml::from_str(body).unwrap();
+    let build = &parsed.profiles["build-script"];
+    assert!(build.net);
+    assert_eq!(build.max_mem_mb, Some(1024));
+    assert_eq!(build.max_pids, Some(128));
+    assert_eq!(build.timeout_secs, Some(300));
+    assert!(!parsed.profiles["strict"].net);
+}
