@@ -35,8 +35,8 @@ impl Diff {
 
 /// Hash a single file's contents with SHA-256 (streamed, low memory).
 fn hash_file(path: &Path) -> Result<String> {
-    let mut file = fs::File::open(path)
-        .with_context(|| format!("cannot open {}", path.display()))?;
+    let mut file =
+        fs::File::open(path).with_context(|| format!("cannot open {}", path.display()))?;
     let mut hasher = Sha256::new();
     let mut buffer = [0u8; 64 * 1024];
     use std::io::Read;
@@ -196,7 +196,10 @@ pub fn run_ephemeral(plan: SandboxPlan) -> Result<()> {
     let work_dir = work_root.join("root");
     copy_tree(&target_dir, &work_dir)?;
 
-    let ephemeral_plan = SandboxPlan { target_dir: work_dir.clone(), ..plan };
+    let ephemeral_plan = SandboxPlan {
+        target_dir: work_dir.clone(),
+        ..plan
+    };
     let status = spawn_with_timeout(ephemeral_plan)?;
     let code = exit_code_for(status);
 
@@ -225,10 +228,8 @@ mod tests {
     use std::fs;
 
     fn tempdir(tag: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!(
-            "scage-ephemeral-test-{tag}-{}",
-            std::process::id()
-        ));
+        let dir =
+            std::env::temp_dir().join(format!("scage-ephemeral-test-{tag}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         dir

@@ -71,6 +71,7 @@ jobs:
         if: matrix.target == 'x86_64-unknown-linux-musl'
         run: |
           sudo apt-get update && sudo apt-get install -y rpm
+          RPM_DATE="$(date '+%a %b %d %Y')"
           mkdir -p rpmbuild/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
           cp target/x86_64-unknown-linux-musl/release/scage rpmbuild/SOURCES/
           cat > rpmbuild/SPECS/scage.spec <<EOF
@@ -97,14 +98,14 @@ jobs:
           %{_bindir}/scage
 
           %changelog
-          * Mon Dec 22 2026 Akul1a <akul1a@users.noreply.github.com> - ${GITHUB_REF_NAME#v}
+          * ${RPM_DATE} Akul1a <akul1a@users.noreply.github.com> - ${GITHUB_REF_NAME#v}
           - See https://github.com/Akul1a/scage/releases
           EOF
           # rpm is a secondary artifact built on a Debian runner; treat it as
           # best-effort so the primary musl + .deb + tar.gz deliverables are
           # never blocked by an rpmbuild quirk.
           if rpmbuild -bb --define "_topdir $PWD/rpmbuild" rpmbuild/SPECS/scage.spec; then
-            cp rpmbuild/RPMS/x86_64/scage-${GITHUB_REF_NAME#v}-1.*.x86_64.rpm .
+            cp rpmbuild/RPMS/x86_64/scage-*.x86_64.rpm .
             sha256sum scage-*.rpm > scage.rpm.sha256
           else
             echo "::warning::rpmbuild failed; skipping .rpm artifact (non-fatal)"
@@ -138,6 +139,7 @@ jobs:
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
+        if: always()
         with:
           files: dist/*
           generate_release_notes: true

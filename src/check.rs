@@ -116,8 +116,16 @@ pub fn run_check(args: CheckArgs) -> Result<()> {
     }
 
     let color = std::io::stdout().is_terminal() && std::env::var_os("NO_COLOR").is_none();
-    let tick = if color { "YES".bright_green().to_string() } else { "YES".to_string() };
-    let cross = if color { "NO ".bright_red().to_string() } else { "NO ".to_string() };
+    let tick = if color {
+        "YES".bright_green().to_string()
+    } else {
+        "YES".to_string()
+    };
+    let cross = if color {
+        "NO ".bright_red().to_string()
+    } else {
+        "NO ".to_string()
+    };
     let mark = |ok: bool| if ok { tick.clone() } else { cross.clone() };
 
     println!("{}", "scage check".bold());

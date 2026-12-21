@@ -17,8 +17,14 @@ use std::os::unix::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
 
 /// Default host paths exposed read-only inside the sandbox.
-const READONLY_SYSTEM_PATHS: &[&str] =
-    &["/usr", "/lib", "/lib64", "/bin", "/etc/resolv.conf", "/proc"];
+const READONLY_SYSTEM_PATHS: &[&str] = &[
+    "/usr",
+    "/lib",
+    "/lib64",
+    "/bin",
+    "/etc/resolv.conf",
+    "/proc",
+];
 
 /// Non-persistent device nodes granted read-write so ordinary programs work.
 const DEVICE_PATHS: &[&str] = &[
@@ -106,8 +112,14 @@ pub fn build_plan(args: RunArgs) -> Result<SandboxPlan> {
             args.ro || p.read_only,
         ),
         None => (
-            args.allow_read.iter().map(|p| canonicalize_existing(p)).collect(),
-            args.allow_write.iter().map(|p| canonicalize_existing(p)).collect(),
+            args.allow_read
+                .iter()
+                .map(|p| canonicalize_existing(p))
+                .collect(),
+            args.allow_write
+                .iter()
+                .map(|p| canonicalize_existing(p))
+                .collect(),
             args.net,
             args.ro,
         ),
@@ -119,7 +131,11 @@ pub fn build_plan(args: RunArgs) -> Result<SandboxPlan> {
         allow_read,
         allow_write,
         target_dir,
-        fs_access: if ro { FsAccess::ReadOnly } else { FsAccess::ReadWrite },
+        fs_access: if ro {
+            FsAccess::ReadOnly
+        } else {
+            FsAccess::ReadWrite
+        },
         limits: ResourceLimits {
             max_mem_mb: pick(args.max_mem, profile.as_ref().and_then(|p| p.max_mem_mb)),
             max_pids: pick(args.max_pids, profile.as_ref().and_then(|p| p.max_pids)),
@@ -145,8 +161,11 @@ pub fn run_sandboxed(args: RunArgs) -> Result<()> {
         FsAccess::ReadWrite => "read-write".to_string(),
     };
     let target_dir = plan.target_dir.display().to_string();
-    let (max_mem_mb, max_pids, timeout_secs) =
-        (plan.limits.max_mem_mb, plan.limits.max_pids, plan.timeout_secs);
+    let (max_mem_mb, max_pids, timeout_secs) = (
+        plan.limits.max_mem_mb,
+        plan.limits.max_pids,
+        plan.timeout_secs,
+    );
 
     let started = std::time::Instant::now();
     let status = spawn_with_timeout(plan)?;
@@ -252,8 +271,7 @@ fn child_setup(plan: SandboxPlan) -> Result<()> {
     if !plan.net {
         flags |= CloneFlags::CLONE_NEWNET;
     }
-    nix::sched::unshare(flags)
-        .map_err(|e| ScageError::UserNamespaceUnavailable(format!("{e}")))?;
+    nix::sched::unshare(flags).map_err(|e| ScageError::UserNamespaceUnavailable(format!("{e}")))?;
 
     // 2. Map our host uid/gid to root inside the new user namespace.
     write_id_maps(host_uid, host_gid)?;
@@ -291,12 +309,22 @@ fn child_setup(plan: SandboxPlan) -> Result<()> {
 
 fn write_id_maps(uid: u32, gid: u32) -> Result<()> {
     // setgroups must be denied before gid_map for unprivileged users.
-    std::fs::write("/proc/self/setgroups", b"deny")
-        .map_err(|e| ScageError::IdMap { map: "setgroups", source: e })?;
-    std::fs::write("/proc/self/gid_map", format!("0 {gid} 1\n"))
-        .map_err(|e| ScageError::IdMap { map: "gid_map", source: e })?;
-    std::fs::write("/proc/self/uid_map", format!("0 {uid} 1\n"))
-        .map_err(|e| ScageError::IdMap { map: "uid_map", source: e })?;
+    std::fs::write("/proc/self/setgroups", b"deny").map_err(|e| ScageError::IdMap {
+        map: "setgroups",
+        source: e,
+    })?;
+    std::fs::write("/proc/self/gid_map", format!("0 {gid} 1\n")).map_err(|e| {
+        ScageError::IdMap {
+            map: "gid_map",
+            source: e,
+        }
+    })?;
+    std::fs::write("/proc/self/uid_map", format!("0 {uid} 1\n")).map_err(|e| {
+        ScageError::IdMap {
+            map: "uid_map",
+            source: e,
+        }
+    })?;
     Ok(())
 }
 
@@ -345,8 +373,9 @@ fn apply_landlock(plan: &SandboxPlan) -> Result<()> {
             AccessFs::from_read(abi),
         ))?;
     } else {
-        let rw_paths: Vec<&PathBuf> =
-            std::iter::once(&plan.target_dir).chain(plan.allow_write.iter()).collect();
+        let rw_paths: Vec<&PathBuf> = std::iter::once(&plan.target_dir)
+            .chain(plan.allow_write.iter())
+            .collect();
         ruleset = ruleset.add_rules(path_beneath_rules(rw_paths, AccessFs::from_all(abi)))?;
     }
 

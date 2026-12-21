@@ -69,12 +69,25 @@ pub fn print_report(report: &AuditReport, json: bool) {
     }
 
     let color = std::io::stdout().is_terminal() && std::env::var_os("NO_COLOR").is_none();
-    let title = if color { "audit".bold().to_string() } else { "audit".to_string() };
-    let ok = |v: bool| if v { "isolated".green().to_string() } else { "SHARED".yellow().to_string() };
+    let title = if color {
+        "audit".bold().to_string()
+    } else {
+        "audit".to_string()
+    };
+    let ok = |v: bool| {
+        if v {
+            "isolated".green().to_string()
+        } else {
+            "SHARED".yellow().to_string()
+        }
+    };
 
     println!("\n{}", title);
     println!("  exit code:     {}", report.exit_code);
-    println!("  duration:      {:.3}s", report.duration_ms as f64 / 1000.0);
+    println!(
+        "  duration:      {:.3}s",
+        report.duration_ms as f64 / 1000.0
+    );
     println!("  peak RSS:      {} KiB", report.peak_rss_kb);
     println!("  network:       {}", ok(report.network_isolated));
     println!("  filesystem:    {}", report.filesystem_mode);

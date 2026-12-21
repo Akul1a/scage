@@ -63,8 +63,8 @@ pub fn load_profiles() -> Result<Profiles> {
     if !path.exists() {
         return Ok(Profiles::default());
     }
-    let raw = fs::read_to_string(&path)
-        .with_context(|| format!("cannot read {}", path.display()))?;
+    let raw =
+        fs::read_to_string(&path).with_context(|| format!("cannot read {}", path.display()))?;
     toml::from_str(&raw).with_context(|| format!("cannot parse {}", path.display()))
 }
 
@@ -107,7 +107,10 @@ pub fn default_profiles() -> Profiles {
 pub fn run_init() -> Result<()> {
     let path = profiles_path()?;
     if path.exists() {
-        anyhow::bail!("{} already exists; remove it first to regenerate", path.display());
+        anyhow::bail!(
+            "{} already exists; remove it first to regenerate",
+            path.display()
+        );
     }
     save_profiles(&path, &default_profiles())?;
     println!("created {}", path.display());

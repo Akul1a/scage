@@ -30,7 +30,10 @@ fn empty_command_is_rejected() {
 fn plan_captures_net_and_command() {
     let plan = build_plan(run_args(&["echo", "hi"], true)).unwrap();
     assert!(plan.net);
-    assert_eq!(plan.command, vec![OsString::from("echo"), OsString::from("hi")]);
+    assert_eq!(
+        plan.command,
+        vec![OsString::from("echo"), OsString::from("hi")]
+    );
     assert_eq!(plan.fs_access, FsAccess::ReadWrite);
 }
 
