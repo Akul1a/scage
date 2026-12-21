@@ -6,18 +6,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.3.4] - 2026-12-22
-
-### Fixed
-- Release workflow: removed the invalid `BuildRequires: (none)` from the RPM
-  spec (that is what broke every previous release build), made the `%changelog`
-  date dynamic, and turned the `.rpm` into a best-effort artifact so an
-  `rpmbuild` quirk can no longer block publishing releases.
-
-### Changed
-- Source reformatted with `rustfmt` (`cargo fmt`), no behaviour changes.
-
-## [0.3.3] - 2026-12-22
 ## [0.3.3] - 2026-12-22
 
 ### Added
@@ -27,9 +15,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `--json`: emit the audit report (and `scage check`) as machine-readable JSON.
 - The audit report also records the active resource limits and Landlock ABI.
 
-[0.3.3]: https://github.com/Akul1a/scage/releases/tag/v0.3.3
+### Fixed
+- Release workflow: removed the invalid `BuildRequires: (none)` from the RPM
+  spec that broke earlier release builds, made the `%changelog` date dynamic,
+  and turned the `.rpm` into a best-effort artifact so an `rpmbuild` quirk can
+  no longer block publishing.
 
-[0.3.4]: https://github.com/Akul1a/scage/releases/tag/v0.3.4
+[0.3.3]: https://github.com/Akul1a/scage/releases/tag/v0.3.3
 
 ## [0.3.0] - 2026-12-22
 

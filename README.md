@@ -119,9 +119,9 @@ cd scage && makepkg -si
 
 ```sh
 sudo mkdir -p /etc/portage/local/scage
-sudo cp contrib/gentoo/scage-0.3.4.ebuild /etc/portage/local/scage/
-sudo ebuild /etc/portage/local/scage/scage-0.3.4.ebuild manifest
-sudo emerge --ask =app-sandbox/scage-0.3.4
+sudo cp contrib/gentoo/scage-0.3.3.ebuild /etc/portage/local/scage/
+sudo ebuild /etc/portage/local/scage/scage-0.3.3.ebuild manifest
+sudo emerge --ask =app-sandbox/scage-0.3.3
 ```
 
 ### Debian / Ubuntu / Fedora / openSUSE
@@ -129,9 +129,9 @@ sudo emerge --ask =app-sandbox/scage-0.3.4
 `.deb` and `.rpm` packages are attached to every release:
 
 ```sh
-sudo apt install ./scage_0.3.4_amd64.deb       # Debian/Ubuntu
-sudo dnf install ./scage-0.3.4-1.x86_64.rpm     # Fedora
-sudo zypper install ./scage-0.3.4-1.x86_64.rpm  # openSUSE
+sudo apt install ./scage_0.3.3_amd64.deb       # Debian/Ubuntu
+sudo dnf install ./scage-0.3.3-1.x86_64.rpm     # Fedora
+sudo zypper install ./scage-0.3.3-1.x86_64.rpm  # openSUSE
 ```
 
 ## Usage
